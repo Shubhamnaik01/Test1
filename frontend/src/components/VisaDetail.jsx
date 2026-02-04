@@ -21,9 +21,15 @@ const VisaDetail = () => {
         url = url + `?${filter}=${filterValue}`;
       }
       const result = await baseURL.get(url);
-      setVisaData(result.data);
+      if (Array.isArray(result.data)) {
+        setVisaData(result.data);
+      } else {
+        console.error("Expected array, got:", result.data);
+        setVisaData([]);
+      }
     } catch (error) {
       console.log("Error While fetching alerts :", error.response.data.message);
+      setVisaData([]);
     }
   }
 
@@ -99,11 +105,15 @@ const VisaDetail = () => {
           </tr>
         </thead>
         <tbody>
-          {visaData.map((e) => {
-            return (
-              <TableData key={e.id} visaData={e} deleteItem={removeItem} />
-            );
-          })}
+          {visaData.length > 0 ? (
+            visaData.map((e) => {
+              return (
+                <TableData key={e.id} visaData={e} deleteItem={removeItem} />
+              );
+            })
+          ) : (
+            <h1>No Alerts</h1>
+          )}
         </tbody>
       </table>
     </div>
